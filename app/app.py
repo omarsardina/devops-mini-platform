@@ -1,16 +1,18 @@
-﻿import os
+import os
 import socket
+import logging
 import psycopg2
 from flask import Flask, jsonify, render_template_string
 
 app = Flask(__name__)
+logger = logging.getLogger(__name__)
 
 def get_db_connection():
     return psycopg2.connect(
         host=os.getenv("DB_HOST", "db"),
         database=os.getenv("DB_NAME", "platform_db"),
         user=os.getenv("DB_USER", "admin"),
-        password=os.getenv("DB_PASS", "secret123"),
+        password=os.environ["DB_PASS"],
     )
 
 HTML_TEMPLATE = """
@@ -137,7 +139,8 @@ def index():
         cur.close()
         conn.close()
         return render_template_string(HTML_TEMPLATE, visits=visits, pod_name=pod_name, db_error=False)
-    except Exception as e:
+    except Exception:
+        logger.exception("Dashboard request failed")
         return render_template_string(HTML_TEMPLATE, visits="N/A", pod_name=pod_name, db_error=True), 500
 
 @app.route("/health")
@@ -154,8 +157,10 @@ def health():
             "pod": socket.gethostname(),
             "database": "connected"
         }), 200
-    except Exception as e:
-        return jsonify({"status": "unhealthy", "error": str(e)}), 500
+    except Exception:
+        logger.exception("Health check failed")
+        return jsonify({"status": "unhealthy", "error": "Database check failed"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
+

@@ -1,7 +1,8 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: mini-api
+  namespace: staging
 spec:
   replicas: 2
   selector:
@@ -16,6 +17,13 @@ spec:
         - name: mini-api
           image: mini-api:v2
           imagePullPolicy: Never
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
           ports:
             - containerPort: 5000
           env:
@@ -53,6 +61,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: mini-api-service
+  namespace: staging
 spec:
   type: NodePort
   selector:
@@ -60,3 +69,5 @@ spec:
   ports:
     - port: 5000
       targetPort: 5000
+
+

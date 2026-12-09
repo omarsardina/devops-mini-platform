@@ -5,10 +5,10 @@ services:
     ports:
       - "5000:5000"
     environment:
-      - DB_HOST=db
-      - DB_NAME=platform_db
-      - DB_USER=admin
-      - DB_PASS=secret123
+      DB_HOST: db
+      DB_NAME: "${DB_NAME:?Set DB_NAME in the ignored .env file}"
+      DB_USER: "${DB_USER:?Set DB_USER in the ignored .env file}"
+      DB_PASS: "${DB_PASS:?Set DB_PASS in the ignored .env file}"
     depends_on:
       db:
         condition: service_healthy
@@ -19,13 +19,13 @@ services:
     image: postgres:15-alpine
     container_name: mini-db
     environment:
-      - POSTGRES_DB=platform_db
-      - POSTGRES_USER=admin
-      - POSTGRES_PASSWORD=secret123
+      POSTGRES_DB: "${DB_NAME:?Set DB_NAME in the ignored .env file}"
+      POSTGRES_USER: "${DB_USER:?Set DB_USER in the ignored .env file}"
+      POSTGRES_PASSWORD: "${DB_PASS:?Set DB_PASS in the ignored .env file}"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d platform_db"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 5s
       retries: 5
