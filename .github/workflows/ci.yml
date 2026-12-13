@@ -1,0 +1,40 @@
+name: DevOps Mini Platform CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  lint-and-validate:
+    name: Lint Dockerfile & Validate K8s YAML
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Lint Dockerfile (Hadolint)
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: app/Dockerfile
+          failure-threshold: error
+
+      - name: Validate Kubernetes Manifests (kubeconform)
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar -xz
+          ./kubeconform -summary -strict -output pretty k8s/
+
+  docker-build:
+    name: Test Docker Image Build
+    runs-on: ubuntu-latest
+    needs: lint-and-validate
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Flask API Docker Image
+        run: docker build -t devops-mini-platform:ci ./app
