@@ -4,7 +4,7 @@ metadata:
   name: mini-api
   namespace: staging
 spec:
-  replicas: 2
+  replicas: "one"
   selector:
     matchLabels:
       app: mini-api
