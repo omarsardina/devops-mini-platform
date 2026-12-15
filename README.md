@@ -1,5 +1,7 @@
 # DevOps Mini-Platform
 
+[![CI](https://github.com/omarsardina/devops-mini-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/omarsardina/devops-mini-platform/actions/workflows/ci.yml)
+
 A small DevOps learning project that packages a Flask dashboard and PostgreSQL, with separate examples for Docker Compose, Kubernetes, Terraform, and Ansible.
 
 ## Architecture
@@ -40,10 +42,19 @@ flowchart TB
 - **Terraform** creates the `staging` namespace, an `app-config` ConfigMap, and a ResourceQuota. It does not install the workloads.
 - **Ansible** configures a Linux host by creating a `devops` user and `/opt/devops-mini-platform`, then writes a platform configuration file.
 
+## Continuous Integration (CI)
+
+Every push and pull request targeting `main` triggers the GitHub Actions workflow in `.github/workflows/ci.yml`, which automatically validates:
+
+- **Application & Container:** Python syntax/linting and `app/Dockerfile` build verification.
+- **Kubernetes Manifests:** YAML syntax and schema validation across `k8s/`.
+- **Infrastructure as Code:** Terraform formatting (`terraform fmt -check`) and configuration validation (`terraform validate`), plus Ansible playbook syntax checks.
+
 ## Repository layout
 
 | Path | Purpose |
 |---|---|
+| `.github/workflows/ci.yml` | GitHub Actions CI pipeline for linting, IaC validation, and Docker build checks |
 | `app/app.py` | Flask dashboard, visit counter, and database-backed health endpoint |
 | `app/Dockerfile` | Builds the Python 3.11 application image |
 | `app/requirements.txt` | Flask and PostgreSQL driver dependencies |
@@ -180,7 +191,6 @@ SSH host key checking is enabled in the included Ansible configuration. Do not c
 
 ## Next improvements
 
-- Add CI checks for Python, Docker, Kubernetes YAML, Terraform, and Ansible.
 - Add resource requests/limits and a NetworkPolicy for Kubernetes workloads.
 - Use a managed secret system for production deployments.
 - Add database backup and restore documentation.
@@ -188,4 +198,3 @@ SSH host key checking is enabled in the included Ansible configuration. Do not c
 ## Author
 
 [omarsardina](https://github.com/omarsardina)
-
